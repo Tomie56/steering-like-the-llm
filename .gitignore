@@ -1,0 +1,7 @@
+__pycache__
+.venv*
+*.egg-info/
+*.log
+.vscode/
+.docker_scripts/.env*
+/data/

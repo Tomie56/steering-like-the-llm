@@ -1,0 +1,15 @@
+device: cuda
+dry_run: false
+data_path: data/format/ifeval_single_instr_format.jsonl
+output_path: out
+transformers_cache_dir: null
+model_name: phi-3
+hf_model: true
+max_generation_length: 2048
+include_instructions: false
+cross_model_steering: false
+steering: adjust_rs
+source_layer_idx: -1
+steering_weight: 1.0
+representations_folder: all
+use_perplexity: true

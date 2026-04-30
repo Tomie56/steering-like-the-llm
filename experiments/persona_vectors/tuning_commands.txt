@@ -1,0 +1,123 @@
+mkdir -p log
+# Experiments to tune loss-related hyperparameters 
+
+model_name="meta-llama/Llama-3.2-3B-Instruct"
+
+python experiments/persona_vectors/0_loglikelihood_tuning_contsteer.py \
+    --model_name $model_name \
+    --device cuda:2 \
+    --num_runs 1 &> log/run_train_and_eval_on_persona_vectors_${model_name//\//_}_loglikelihood_eval_cont.log 
+echo "Loglikelihood tuning continuous steering PID: $!"
+
+python experiments/persona_vectors/0_loglikelihood_tuning_contsteer_positive_only.py \
+    --model_name $model_name \
+    --device cuda:1 \
+    --num_runs 1  \
+    --num_workers 1 \
+    --worker_id 0 &> log/run_train_and_eval_on_persona_vectors_${model_name//\//_}_loglikelihood_cont_pos_only_worker0.log 
+echo "Loglikelihood tuning continuous steering; only positive examples PID: $!"
+
+python experiments/persona_vectors/0_psi_tuning_contsteer.py \
+    --model_name $model_name \
+    --device cuda:2 \
+    --num_runs 1  \
+    --num_workers 1 \
+    --worker_id 0 &> log/run_train_and_eval_on_persona_vectors_${model_name//\//_}_psi_cont_worker0.log 
+echo "Psi tuning continuous steering PID: $!"
+
+python -m experiments.persona_vectors.0_tuning_binarycoeffs \
+    --model_name $model_name \
+    --device cuda:3 \
+    --num_runs 1  \
+    --num_workers 1 \
+    --worker_id 0 &> log/run_train_and_eval_on_persona_vectors_${model_name//\//_}_0_binary_coeffs_worker0.log 
+
+python -m experiments.persona_vectors.0_combined_loss_tuning \
+    --model_name $model_name \
+    --device cuda:3 \
+    --num_runs 1  \
+    --num_workers 2 \
+    --worker_id 0 &> log/run_train_and_eval_on_persona_vectors_${model_name//\//_}_combined_loss_tuning_worker0.log
+
+python -m experiments.persona_vectors.0_combined_loss_tuning \
+    --model_name $model_name \
+    --device cuda:2 \
+    --num_runs 1  \
+    --num_workers 2 \
+    --worker_id 1 &> log/run_train_and_eval_on_persona_vectors_${model_name//\//_}_combined_loss_tuning_worker1.log
+echo "Combined loss tuning PID: $!"
+
+python -m experiments.persona_vectors.0b_multi_layer_steer \
+    --model_name $model_name \
+    --device cuda:1 \
+    --num_runs 1  \
+    --num_workers 1 \
+    --worker_id 0 &> log/run_train_and_eval_on_persona_vectors_${model_name//\//_}_multi_layer_steer_worker0.log
+echo "Steer all layers tuning PID: $!"
+
+python -m experiments.persona_vectors.0b_tuning_lr_and_epochs \
+    --model_name $model_name \
+    --device cuda:1 \
+    --num_runs 1  \
+    --num_workers 3 \
+    --worker_id 0 &> log/run_train_and_eval_on_persona_vectors_${model_name//\//_}_tuning_lr_and_epochs_worker0.log
+
+python -m experiments.persona_vectors.0b_tuning_lr_and_epochs \
+    --model_name $model_name \
+    --device cuda:2 \
+    --num_runs 1  \
+    --num_workers 3 \
+    --worker_id 1 &> log/run_train_and_eval_on_persona_vectors_${model_name//\//_}_tuning_lr_and_epochs_worker1.log
+
+python -m experiments.persona_vectors.0b_tuning_lr_and_epochs \
+    --model_name $model_name \
+    --device cuda:3 \
+    --num_runs 1  \
+    --num_workers 3 \
+    --worker_id 2 &> log/run_train_and_eval_on_persona_vectors_${model_name//\//_}_tuning_lr_and_epochs_worker2.log
+
+python -m experiments.persona_vectors.0b_tuning_lr_and_epochs \
+    --model_name $model_name \
+    --device cuda:1 \
+    --num_runs 1  \
+    --num_workers 4 \
+    --worker_id 0 &> log/run_train_and_eval_on_persona_vectors_${model_name//\//_}_tuning_lr_and_epochs_worker0c.log
+
+python -m experiments.persona_vectors.0b_tuning_lr_and_epochs \
+    --model_name $model_name \
+    --device cuda:2 \
+    --num_runs 1  \
+    --num_workers 4 \
+    --worker_id 1 &> log/run_train_and_eval_on_persona_vectors_${model_name//\//_}_tuning_lr_and_epochs_worker1c.log
+
+python -m experiments.persona_vectors.0b_tuning_lr_and_epochs \
+    --model_name $model_name \
+    --device cuda:3 \
+    --num_runs 1  \
+    --num_workers 4 \
+    --worker_id 2 &> log/run_train_and_eval_on_persona_vectors_${model_name//\//_}_tuning_lr_and_epochs_worker2c.log
+
+python -m experiments.persona_vectors.0b_tuning_lr_and_epochs \
+    --model_name $model_name \
+    --device cuda:0 \
+    --num_runs 1  \
+    --num_workers 4 \
+    --worker_id 3 &> log/run_train_and_eval_on_persona_vectors_${model_name//\//_}_tuning_lr_and_epochs_worker3c.log &
+
+logfile=log/tune_multilayer_${model_name//\//_}_worker0.log
+echo "Logging to ${logfile}"
+python -m experiments.persona_vectors.0b_multi_layer_steer \
+    --model_name $model_name \
+    --device cuda:0 \
+    --num_runs 1  \
+    --num_workers 2 \
+    --worker_id 0 &> $logfile &
+
+logfile=log/tune_multilayer_${model_name//\//_}_worker1.log
+echo "Logging to ${logfile}"
+python -m experiments.persona_vectors.0b_multi_layer_steer \
+    --model_name $model_name \
+    --device cuda:2 \
+    --num_runs 1  \
+    --num_workers 2 \
+    --worker_id 1 &> $logfile &
